@@ -1,58 +1,39 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+1. Fitur Utama Halaman User (Pembeli)
+Halaman depan aplikasi ini fokus pada kenyamanan pembeli untuk mencari dan memesan barang secara instan tanpa perlu melewati proses login yang rumit.
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Katalog Produk Dinamis: Menampilkan semua produk elektronik yang aktif di gudang database secara real-time. Dilengkapi dengan informasi nama produk, kategori/tipe, harga, deskripsi, gambar produk, dan sisa stok.
 
-## About Laravel
+Sistem Pencarian Cepat: Pembeli dapat menyaring produk berdasarkan kata kunci tertentu (seperti merk atau jenis barang) melalui kolom pencarian di navbar.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Keranjang Belanja (Session Cart): Pembeli bisa menampung barang-barang pilihan mereka terlebih dahulu sebelum lanjut ke pembayaran.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Formulir Pembelian Langsung: Pembeli cukup mengisi Nama, Alamat Pengiriman, dan Nomor HP untuk melakukan pemesanan.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+2. Fitur Utama Halaman Admin (Pengelola Toko)
+Halaman ini adalah dapur pacu aplikasi (Dashboard Admin) yang berfungsi untuk mengelola data operasional toko dengan sistem CRUD (Create, Read, Update, Delete).
 
-## Learning Laravel
+Tambah Produk Baru: Admin dapat menginput nama barang, harga, tipe produk, deskripsi, serta mengunggah file foto produk langsung dari penyimpanan lokal komputer ke dalam folder project.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+Manajemen Stok Otomatis: Setiap kali pembeli menyelesaikan transaksi di halaman depan, sistem backend akan otomatis memotong jumlah stok barang di database gudang secara real-time.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Update & Hapus Data: Admin memiliki kontrol penuh untuk memperbarui informasi produk (misal jika ada perubahan harga) atau menghapus produk yang sudah tidak dijual lagi.
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+3. Struktur Database & Hubungan Data (Arsitektur Tabel)
+Project kamu memiliki beberapa tabel utama di database toko_elektornik yang saling terhubung:
 
-## Agentic Development
+Tabel barangs: Menyimpan data master produk seperti nama_barang, harga, stok, gambar, dan tipe_produk_id.
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+Tabel tipe_produks: Menyimpan kategori produk (contoh: Laptop & PC, Smartphone, Televisi & Audio). Tabel ini berelasi dengan tabel barang (One-to-Many).
 
-```bash
-composer require laravel/boost --dev
+Tabel transaksis: Mencatat histori penjualan. Kolom yang disimpan meliputi nama_pelanggan, alamat, no_hp, barang_id, jumlah, total_harga, dan tanggal_transaksi.
 
-php artisan boost:install
-```
+4. Alur Kerja Aplikasi (Workflow)
+Admin masuk ke Dashboard, menginput produk baru beserta gambarnya. Data masuk ke MySQL dan gambar fisik tersimpan di folder aplikasi.
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+User/Pembeli membuka website, melihat produk di katalog, atau mencari barang tertentu.
 
-## Contributing
+Pembeli menekan tombol Beli, memasukkan barang ke keranjang belanja, dan diarahkan ke Form Pembelian.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Setelah pembeli mengisi data pengiriman dan menekan Konfirmasi Bayar, data pesanan dikirim ke Controller menggunakan metode POST.
 
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Sistem menyimpan riwayat ke tabel transaksis, otomatis mengurangi jumlah stok di tabel barangs, mengosongkan kembali keranjang belanja, dan menampilkan notifikasi sukses.
